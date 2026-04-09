@@ -1,0 +1,18 @@
+version: "3.9"
+
+services:
+  justcook:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: justcook
+    restart: unless-stopped
+    ports:
+      - "5001:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: ${DATABASE_URL:-file:./dev.db}
+      COOK_PASSCODE: ${COOK_PASSCODE:-justcook}
+    volumes:
+      - ./prisma:/app/prisma

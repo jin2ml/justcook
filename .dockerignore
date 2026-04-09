@@ -1,0 +1,14 @@
+.git
+.gitignore
+.codex
+.superpowers
+.next
+node_modules
+coverage
+dist
+*.log
+.env
+.env.local
+prisma/dev.db
+prisma/dev.db-journal
+tsconfig.tsbuildinfo
