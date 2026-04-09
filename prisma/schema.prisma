@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum MealType {
+  LUNCH
+  DINNER
+}
+
+enum MealSessionStatus {
+  OPEN
+  CLOSED
+  COOKING
+  COMPLETED
+}
+
+enum MealDishStatus {
+  PENDING
+  COOKING
+  DONE
+}
+
+model Dish {
+  id             String      @id @default(cuid())
+  name           String
+  slug           String      @unique
+  summary        String
+  defaultPortion String
+  isAvailable    Boolean     @default(true)
+  averageRating  Float?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  recipe         Recipe?
+  mealDishes     MealDish[]
+}
+
+model Recipe {
+  id              String   @id @default(cuid())
+  dishId          String   @unique
+  ingredients     String
+  prepSteps       String
+  cookingSteps    String
+  durationMinutes Int
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  dish            Dish     @relation(fields: [dishId], references: [id], onDelete: Cascade)
+}
+
+model MealSession {
+  id        String            @id @default(cuid())
+  date      DateTime
+  mealType  MealType
+  status    MealSessionStatus @default(OPEN)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  mealDishes MealDish[]
+}
+
+model MealDish {
+  id            String         @id @default(cuid())
+  mealSessionId String
+  dishId        String
+  status        MealDishStatus @default(PENDING)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  mealSession   MealSession    @relation(fields: [mealSessionId], references: [id], onDelete: Cascade)
+  dish          Dish           @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  requests      MealRequest[]
+  feedbacks     DishFeedback[]
+
+  @@unique([mealSessionId, dishId])
+}
+
+model MealRequest {
+  id            String   @id @default(cuid())
+  mealDishId    String
+  requesterName String
+  note          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  mealDish      MealDish @relation(fields: [mealDishId], references: [id], onDelete: Cascade)
+
+  @@unique([mealDishId, requesterName])
+}
+
+model DishFeedback {
+  id           String   @id @default(cuid())
+  mealDishId   String
+  reviewerName String
+  rating       Int
+  comment      String
+  createdAt    DateTime @default(now())
+  mealDish     MealDish @relation(fields: [mealDishId], references: [id], onDelete: Cascade)
+
+  @@unique([mealDishId, reviewerName])
+}
